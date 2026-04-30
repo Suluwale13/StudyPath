@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>All Universities — StudyPath</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --cream: #F7F4EE; --ink: #1A1714; --ink-60: #6B6560; --ink-30: #C4BFB8;
+    --gold: #C9A84C; --gold-light: #F5EDD6; --teal: #1A5C52; --teal-light: #E2F0EE;
+    --red: #C0392B; --red-light: #FAEAE8;
+    --serif: 'Instrument Serif', Georgia, serif; --sans: 'DM Sans', system-ui, sans-serif;
+    --radius: 10px; --transition: 0.2s ease;
+  }
+  body { font-family: var(--sans); background: var(--cream); color: var(--ink); line-height: 1.6; }
+  .container { max-width: 1160px; margin: 0 auto; padding: 0 24px; }
+  .tag { display: inline-block; font-size: 11px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; padding: 4px 12px; border-radius: 20px; }
+  .tag-gold { background: var(--gold-light); color: #8A6A1F; }
+  .tag-teal { background: var(--teal-light); color: var(--teal); }
+  .tag-red  { background: var(--red-light); color: var(--red); }
+  .tag-gray { background: #EEEBE5; color: var(--ink-60); }
+
+  nav { position: sticky; top: 0; z-index: 100; background: rgba(247,244,238,0.92); backdrop-filter: blur(12px); border-bottom: 1px solid var(--ink-30); }
+  .nav-inner { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+  .logo { font-family: var(--serif); font-size: 22px; color: var(--ink); text-decoration: none; letter-spacing: -0.02em; }
+  .logo span { color: var(--gold); }
+  .nav-links { display: flex; gap: 4px; list-style: none; }
+  .nav-links a { font-size: 14px; color: var(--ink-60); text-decoration: none; padding: 6px 12px; border-radius: 6px; transition: var(--transition); }
+  .nav-links a:hover, .nav-links a.active { color: var(--ink); background: rgba(26,23,20,0.06); }
+  .nav-cta { font-size: 13px; font-weight: 500; padding: 8px 18px; background: var(--ink); color: var(--cream); border-radius: 6px; text-decoration: none; transition: var(--transition); }
+  .nav-cta:hover { background: #2d2a27; }
+
+  .page-hero { padding: 52px 0 40px; border-bottom: 1px solid var(--ink-30); }
+  .breadcrumb { font-size: 13px; color: var(--ink-60); margin-bottom: 16px; }
+  .breadcrumb a { color: var(--teal); text-decoration: none; }
+  .breadcrumb a:hover { text-decoration: underline; }
+  .page-hero h1 { font-family: var(--serif); font-size: clamp(32px,4vw,48px); letter-spacing: -0.02em; margin-bottom: 10px; }
+  .page-hero h1 em { font-style: italic; color: var(--teal); }
+  .page-hero p { font-size: 16px; color: var(--ink-60); font-weight: 300; }
+
+  .filters-bar { padding: 20px 0; border-bottom: 1px solid var(--ink-30); background: #fff; position: sticky; top: 64px; z-index: 50; }
+  .filters-inner { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .filter-select { font-family: var(--sans); font-size: 13px; padding: 8px 14px; border: 1px solid var(--ink-30); border-radius: 6px; background: var(--cream); color: var(--ink); cursor: pointer; outline: none; }
+  .filter-select:focus { border-color: var(--teal); }
+  .search-input { font-family: var(--sans); font-size: 13px; padding: 8px 14px; border: 1px solid var(--ink-30); border-radius: 6px; background: var(--cream); color: var(--ink); outline: none; width: 240px; }
+  .search-input:focus { border-color: var(--teal); }
+  .results-count { font-size: 13px; color: var(--ink-60); margin-left: auto; }
+
+  .uni-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; padding: 40px 0; }
+  .uni-card { background: #fff; border: 1px solid var(--ink-30); border-radius: var(--radius); padding: 24px; text-decoration: none; color: var(--ink); transition: var(--transition); position: relative; overflow: hidden; display: block; }
+  .uni-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--teal); transform: scaleX(0); transition: var(--transition); transform-origin: left; }
+  .uni-card:hover { border-color: var(--teal); box-shadow: 0 6px 24px rgba(26,92,82,0.1); }
+  .uni-card:hover::before { transform: scaleX(1); }
+  .uni-card.hidden { display: none; }
+  .uni-logo { width: 48px; height: 48px; border-radius: 8px; margin-bottom: 14px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 500; }
+  .uni-name { font-size: 15px; font-weight: 500; margin-bottom: 4px; }
+  .uni-location { font-size: 13px; color: var(--ink-60); margin-bottom: 6px; }
+  .uni-type { font-size: 12px; color: var(--ink-60); margin-bottom: 10px; }
+  .uni-dates { font-size: 12px; color: var(--ink-60); margin-bottom: 12px; line-height: 1.8; }
+  .uni-dates span { display: block; }
+  .uni-dates strong { color: var(--ink); }
+  .uni-meta { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 28px; }
+  .uni-pill { font-size: 11px; padding: 3px 10px; border-radius: 20px; background: var(--cream); color: var(--ink-60); border: 1px solid var(--ink-30); }
+  .uni-card .arrow { position: absolute; bottom: 20px; right: 20px; font-size: 18px; color: var(--ink-30); transition: var(--transition); }
+  .uni-card:hover .arrow { color: var(--teal); transform: translate(2px,-2px); }
+  .no-results { text-align: center; padding: 60px 20px; color: var(--ink-60); font-size: 15px; display: none; }
+
+  footer { background: var(--ink); color: var(--cream); padding: 56px 0 32px; margin-top: 40px; }
+  .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 40px; margin-bottom: 48px; }
+  .footer-brand p { font-size: 14px; color: rgba(247,244,238,0.5); margin-top: 12px; line-height: 1.6; font-weight: 300; }
+  .footer-col h4 { font-size: 12px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(247,244,238,0.4); margin-bottom: 16px; }
+  .footer-col a { display: block; font-size: 14px; color: rgba(247,244,238,0.7); text-decoration: none; margin-bottom: 10px; transition: var(--transition); }
+  .footer-col a:hover { color: var(--cream); }
+  .footer-bottom { border-top: 1px solid rgba(247,244,238,0.1); padding-top: 24px; display: flex; justify-content: space-between; align-items: center; }
+  .footer-bottom p { font-size: 13px; color: rgba(247,244,238,0.35); }
+  .social-links { display: flex; gap: 16px; }
+  .social-links a { font-size: 13px; color: rgba(247,244,238,0.45); text-decoration: none; }
+  .social-links a:hover { color: var(--cream); }
+
+  @media (max-width: 900px) { .uni-grid { grid-template-columns: repeat(2,1fr); } .footer-grid { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 600px) { .nav-links { display: none; } .uni-grid { grid-template-columns: 1fr; } .footer-grid { grid-template-columns: 1fr; } .search-input { width: 100%; } }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="container">
+    <div class="nav-inner">
+      <a class="logo" href="index.html">Study<span>Path</span></a>
+      <ul class="nav-links">
+        <li><a href="universities.html" class="active">Universities</a></li>
+        <li><a href="bursaries.html">Bursaries</a></li>
+        <li><a href="index.html#how">How to apply</a></li>
+      </ul>
+      <a class="nav-cta" href="bursaries.html">Find funding</a>
+    </div>
+  </div>
+</nav>
+
+<div class="page-hero">
+  <div class="container">
+    <div class="breadcrumb"><a href="index.html">Home</a> › Universities</div>
+    <h1>All <em>universities</em> in South Africa</h1>
+    <p>All 26 public universities — traditional, comprehensive, and universities of technology — with application dates.</p>
+  </div>
+</div>
+
+<div class="filters-bar">
+  <div class="container">
+    <div class="filters-inner">
+      <input class="search-input" type="text" id="searchInput" placeholder="Search by name or city…" oninput="filterCards()" />
+      <select class="filter-select" id="provinceFilter" onchange="filterCards()">
+        <option value="">All provinces</option>
+        <option>Gauteng</option>
+        <option>Western Cape</option>
+        <option>KwaZulu-Natal</option>
+        <option>Eastern Cape</option>
+        <option>Limpopo</option>
+        <option>North West</option>
+        <option>Free State</option>
+        <option>Mpumalanga</option>
+        <option>Northern Cape</option>
+      </select>
+      <select class="filter-select" id="typeFilter" onchange="filterCards()">
+        <option value="">All types</option>
+        <option>Traditional</option>
+        <option>Comprehensive</option>
+        <option>University of Technology</option>
+      </select>
+      <select class="filter-select" id="statusFilter" onchange="filterCards()">
+        <option value="">Any status</option>
+        <option>Open</option>
+        <option>Closing soon</option>
+        <option>Opening soon</option>
+        <option>Closed</option>
+      </select>
+      <span class="results-count" id="resultsCount">Showing 26 universities</span>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+  <div class="uni-grid" id="uniGrid">
+
+    <!-- GAUTENG -->
+    <a class="uni-card" href="https://www.wits.ac.za/undergraduate/apply-to-wits/" data-province="Gauteng" data-type="Traditional" data-status="Open">
+      <div class="uni-logo" style="background:#F5EDD6;color:#8A6A1F">WITS</div>
+      <div class="uni-name">University of the Witwatersrand</div>
+      <div class="uni-location">📍 Johannesburg, Gauteng</div>
+      <div class="uni-type">Traditional university</div>
+      <div class="uni-dates">
+        <span>Opens: <strong>1 April 2026</strong></span>
+        <span>Closes: <strong>30 June 2026</strong></span>
+      </div>
+      <div class="uni-meta"><span class="uni-pill">11 faculties</span><span class="tag tag-teal">Open</span></div>
+      <div class="arrow">↗</div>
+    </a>
+
+    <a class="uni-card" href="https://www.up.ac.za/online-application" data-province="Gauteng" data-type="Traditional" data-status="Closing soon">
+      <div class="uni-logo" style="background:#EEEDFE;color:#534AB7">UP</div>
+      <div class="uni-name">University of Pretoria</div>
+      <div class="uni-location">📍 Pretoria, Gauteng</div>
+      <div class="uni-type">Traditional university</div>
+      <div class="uni-dates">
+        <span>Opens: <strong>1 March 2026</strong></span>
+        <span>Closes: <strong>30 June 2026</strong></span>
+      </div>
+      <div class="uni-meta"><span class="uni-pill">9 faculties</span><span class="tag tag-red">Closing soon</span></div>
+      <div class="arrow">↗</div>
+    </a>
+
+    <a class="uni-card" href="https://www.uj.ac.za/apply-to-uj" data-province="Gauteng" data-type="Comprehensive" data-status="Open">
+      <div class="uni-logo" style="background:#E2F0EE;color:var(--teal)">UJ</div>
+      <div class="uni-name">University of Johannesburg</div>
+      <div class="uni-location">📍 Johannesburg, Gauteng</div>
+      <div class="uni-type">Comprehensive university</div>
+      <div class="uni-dates">
+        <span>Opens: <strong>1 April 2026</strong></span>
+        <span>Closes: <strong>30 September 2026</strong></span>
+      </div>
+      <div class="uni-meta"><span class="uni-pill">9 faculties</span><span class="tag tag-teal">Open</span></div>
+      <div class="arrow">↗</div>
+    </a>
+
+    <a class="uni-card" href="https://applications-prod.tut.ac.za/" data-province="Gauteng" data-type="University of Technology" data-status="Open">
+      <div class="uni-logo" style="background:#FAEAE8;color:var(--red)">TUT</div>
+      <div class="uni-name">Tshwane University of Technology</div>
+      <div class="uni-location">📍 Pretoria, Gauteng</div>
+      <div class="uni-type">University of Technology</div>
+      <div class="uni-dates">
+        <span>Opens: <strong>1 May 2026</strong></span>
+        <span>Closes: <strong>30 September 2026</strong></span>
+      </div>
+      <div class="uni-meta"><span class="uni-pill">8 faculties</span><span class="tag tag-teal">Open</span></div>
+      <div class="arrow">↗</div>
+    </a>
+
+    <a class="uni-card" href="https://vut.ac.za/how-to-apply/" data-province="Gauteng" data-type="University of Technology" data-status="Open">
+      <div class="uni-logo" style="background:#E2F0EE;color:var(--teal)">VUT</div>
+      <div class="uni-name">Vaal University of Technology</div>
+      <div class="uni-location">📍 Vanderbijlpark, Gauteng</div>
+      <div class="uni-type">University of Technology</div>
+      <div class="uni-dates">
+        <span>Opens: <strong>1 April 2026</strong></span>
+        <span>Closes: <strong>30 September 2026</strong></span>
+      </div>
+      <div class="uni-meta"><span class="uni-pill">5 faculties</span><span class="tag tag-teal">Open</span></div>
+      <div class="arrow">↗</div>
+    </a>
+
+    <!-- WESTERN CAPE -->
+    <a class="uni-card" href="https://applyonline.uct.ac.za/" data-province="Western Cape" data-type="Traditional" data-status="Open">
+      <div class="uni-logo" style="background:#E2F0EE;color:var(--teal)">UCT</div>
+      <div class="uni-name">University of Cape Town</div>
+      <div class="uni-location">📍 Cape Town, Western Cape</div>
+      <div class="uni-type">Traditional university</div>
+      <div class="uni-dates">
+        <span>Opens: <strong>1 April 2026</strong></span>
+        <span>Closes: <strong>31 July 2026</strong></span>
+      </div>
+      <div class="uni-meta"><span class="uni-pill">6 faculties</span><span class="tag tag-teal">Open</span></div>
+      <div class="arrow">↗</div>
+    </a>
+
+    <a class="uni-card" href="https://www.sun.ac.za/english/maties/apply" data-province="Western Cape" data-type="Traditional" data-status="Open">
+      <div class="uni-logo" style="background:#F5EDD6;color:#8A6A1F">SU</div>
+      <div class="uni-name">Stellenbosch University</div>
+      <div class="uni-location">📍 Stellenbosch, Western Cape</div>
+      <div class="uni-type">Traditional university</div>
+      <div class="uni-dates">
+        <span>Opens: <strong>1 April 2026</strong></span>
+        <span>Closes: <strong>30 June 2026</strong></span>
+      </div>
+      <div class="uni-meta"><span class="uni-pill">10 faculties</span><span class="tag tag-teal">Open</span></div>
+      <div class="arrow">↗</div>
+    </a>
+
+    <a class="uni-card" href="https://www.uwc.ac.za/apply" data-province="Western Cape" data-type="Comprehensive" data-status="Open">
+      <div class="uni-logo" style="background:#EEEDFE;color:#534AB7">UWC</div>
+      <div class="uni-name">University of the Western Cape</div>
+      <div class="uni-location">📍 Bellville, Western Cape</div>
+      <div class="uni-type">Comprehensive university</div>
+      <div class="uni-dates">
+        <span>Opens: <strong>1 April 2026</strong></span>
+        <span>Closes: <strong>30 September 2026</strong></span>
+      </div>
+      <div class="uni-meta"><span class="uni-pill">9 faculties</span><span class="tag tag-teal">Open</span></div>
+      <div class="arrow">↗</div>
+    </a>
+
+    <a class="uni-card" href="https://www.cput.ac.za/study-at-cput/undergraduate/apply/step-3" data-province="Western Cape" data-type="University of Technology" data-status="Open">
+      <div class="uni-logo" style="background:#E2F0EE;color:var(--teal)">CPUT</div>
+      <div class="uni-name">Cape Peninsula University of Technology</div>
+      <div class="uni-location">📍 Cape Town, Western Cape</div>
+      <div class="uni-type">University of Technology</div>
+      <div class="uni-dates">
+        <span>Opens: <strong>1 April 2026</strong></span>
+        <span>Closes: <strong>31 August 2026</strong></span>
+      </div>
+      <div class="uni-meta"><span class="uni-pill">7 faculties</span><span class="tag tag-teal">Open</span></div>
+      <div class="arrow">↗</div>
+    </a>
+
+    <!-- KZN -->
+    <a class="uni-card" href="https://www.cao.ac.za/" data-province="KwaZulu-Natal" data-type="Traditional" data-status="Open">
+      <div class="uni-logo" style="background:#E2F0EE;color:var(--teal)">UKZN</div>
+      <div class="uni-name">University of KwaZulu-Natal</div>
+      <div class="uni-location">📍 Durban, KwaZulu-Natal</div>
+      <div class="uni-type">Traditional university</div>
+      <div class="uni-dates">
+        <span>Opens: <strong>1 April 2026</strong></span>
+        <span>Closes: <strong>30 June 2026</strong></span>
+      </div>
+      <div class="uni-meta"><span class="uni-pill">8 faculties</span><span class="tag tag-teal">Open</span></div>
+      <div class="arrow">↗</div>
+    </a>
+
+    <a class="uni-card" href="https://www.cao.ac.za/" data-province="KwaZulu-Natal" data-type="Comprehensive" data-status="Open">
+      <div class="uni-logo" style="background:#F5EDD6;color:#8A6A1F">UNIZULU</div>
+      <div class="uni-name">University of Zululand</div>
+      <div class="uni-location">📍 KwaDlangezwa, KwaZulu-Natal</div>
+      <div class="uni-type">Comprehensive university</div>
+      <div class="uni-dates">
+        <span>Opens: <strong>1 May 2026</strong></span>
+        <span>Closes: <strong>30 September 2026</strong></span>
+      </div>
+      <div class="uni-meta"><span class="uni-pill">5 faculties</span><span class="tag tag-teal">Open</span></div>
+      <div class="arrow">↗</div>
+    </a>
+
+    <a class="uni-card" href="https://www.cao.ac.za/" data-province="KwaZulu-Natal" data-type="University of Technology" data-status="Open">
+      <div class="uni-logo" style="background:#FAEAE8;color:var(--red)">DUT</div>
+      <div class="uni-name">Durban University of Technology</div>
+      <div class="uni-location">📍 Durban, KwaZulu-Natal</div>
+      <div class="uni-type">University of Technology</div>
+      <div class="uni-dates">
+        <span>Opens: <strong>1 April 2026</strong></span>
+        <span>Closes: <strong>30 September 2026</strong></span>
+      </div>
+      <div class="uni-meta"><span class="uni-pill">6 faculties</span><span class="tag tag-teal">Open</span></div>
+      <div class="arrow">↗</div>
+    </a>
+
+    <a class="uni-card" href="https://www.cao.ac.za/" data-province="KwaZulu-Natal" data-type="University of Technology" data-status="Opening soon">
+      <div class="uni-logo" style="background:#E2F0EE;color:var(--teal)">MUT</div>
+      <div class="uni-name">Mangosuthu University of Technology</div>
+      <div class="uni-location">📍 Umlazi, KwaZulu-Natal</div>
+      <div class="uni-type">University of Technology</div>
+      <div class="uni-dates">
+        <span>Opens: <strong>1 June 2026</strong></span>
+        <span>Closes: <strong>31 October 2026</strong></span>
+      </div>
+      <div class="uni-meta"><span class="uni-pill">4 faculties</span><span class="tag tag-gold">Opening soon</span></div>
+      <div class="arrow">↗</div>
+    </a>
+
+    <!-- EASTERN CAPE -->
+    <a class="uni-card" href="https://www.ru.ac.za/admissiongateway/" data-province="Eastern Cape" data-type="Traditional" data-status="Open">
+      <div class="uni-logo" style="background:#EEEDFE;color:#534AB7">RU</div>
+      <div class="uni-name">Rhodes University</div>
+      <div class="uni-location">📍 Makhanda, Eastern Cape</div>
+      <div class="uni-type">Traditional university</div>
+      <div class="uni-dates">
+        <span>Opens: <strong>1 April 2026</strong></span>
+        <span>Closes: <strong>30 July 2026</strong></span>
+      </div>
+      <div class="uni-meta"><span class="uni-pill">7 faculties</span><span class="tag tag-teal">Open</span></div>
+      <div class="arrow">↗</div>
+    </a>
+
+    <a class="uni-card" href="https://www.ufh.ac.za/apply" data-province="Eastern Cape" data-type="Comprehensive" data-status="Open">
+      <div class="uni-logo" style="background:#E2F0EE;color:var(--teal)">UFH</div>
+      <div class="uni-name">University of Fort Hare</div>
+      <div class="uni-location">📍 Alice, Eastern Cape</div>
+      <div class="uni-type">Comprehensive university</div>
+      <div class="uni-dates">
+        <span>Opens: <strong>1 April 2026</strong></span>
+        <span>Closes: <strong>30 September 2026</strong></span>
+      </div>
+      <div class="uni-meta"><span class="uni-pill">6 faculties</span><span class="tag tag-teal">Open</span></div>
+      <div class="arrow">↗</div>
+    </a>
+
+    <a class="uni-card" href="https://applications.wsu.ac.za/" data-province="Eastern Cape" data-type="Comprehensive" data-status="Open">
+      <div class="uni-logo" style="background:#F5EDD6;color:#8A6A1F">WSU</div>
+      <div class="uni-name">Walter Sisulu University</div>
+      <div class="uni-location">📍 Mthatha, Eastern Cape</div>
+      <div class="uni-type">Comprehensive university</div>
+      <div class="uni-dates">
+        <span>Opens: <strong>1 May 2026</strong></span>
+        <span>Closes: <strong>30 September 2026</strong></span>
+      </div>
+      <div class="uni-meta"><span class="uni-pill">5 faculties</span><span class="tag tag-teal">Open</span></div>
+      <div class="arrow">↗</div>
+    </a>
+
+    <a class="uni-card" href="https://www.mandela.ac.za/Study-at-Mandela/Application/Apply-Undergraduate" data-province="Eastern Cape" data-type="University of Technology" data-status="Open">
+      <div class="uni-logo" style="background:#FAEAE8;color:var(--red)">NMMU</div>
+      <div class="uni-name">Nelson Mandela University</div>
+      <div class="uni-location">📍 Gqeberha, Eastern Cape</div>
+      <div class="uni-type">Comprehensive university</div>
+      <div class="uni-dates">
+        <span>Opens: <strong>1 April 2026</strong></span>
+        <span>Closes: <strong>30 September 2026</strong></span>
+      </div>
+      <div class="uni-meta"><span class="uni-pill">7 faculties</span><span class="tag tag-teal">Open</span></div>
+      <div class="arrow">↗</div>
+    </a>
+
+    <!-- DISTANCE -->
+    <a class="uni-card" href="https://www.unisa.ac.za/sites/corporate/default/Apply-for-admission" data-province="Gauteng" data-type="Comprehensive" data-status="Open">
+      <div class="uni-logo" style="background:#E2F0EE;color:var(--teal)">UNISA</div>
+      <div class="uni-name">University of South Africa</div>
+      <div class="uni-location">📍 Pretoria (distance / online)</div>
+      <div class="uni-type">Comprehensive university · Distance learning</div>
+      <div class="uni-dates">
+        <span>Opens: <strong>Year-round</strong></span>
+        <span>Closes: <strong>Semester-based</strong></span>
+      </div>
+      <div class="uni-meta"><span class="uni-pill">Distance learning</span><span class="tag tag-teal">Always open</span></div>
+      <div class="arrow">↗</div>
+    </a>
+
+    <!-- LIMPOPO -->
+    <a class="uni-card" href="https://www.ul.ac.za/study-with-us-university-of-limpopo-2027-application-now-open/" data-province="Limpopo" data-type="Traditional" data-status="Open">
+      <div class="uni-logo" style="background:#E2F0EE;color:var(--teal)">UL</div>
+      <div class="uni-name">University of Limpopo</div>
+      <div class="uni-location">📍 Sovenga, Limpopo</div>
+      <div class="uni-type">Traditional university</div>
+      <div class="uni-dates">
+        <span>Opens: <strong>1 April 2026</strong></span>
+        <span>Closes: <strong>30 September 2026</strong></span>
+      </div>
+      <div class="uni-meta"><span class="uni-pill">5 faculties</span><span class="tag tag-teal">Open</span></div>
+      <div class="arrow">↗</div>
+    </a>
+
+    <a class="uni-card" href="https://www.univen.ac.za/apply/" data-province="Limpopo" data-type="University of Technology" data-status="Open">
+      <div class="uni-logo" style="background:#FAEAE8;color:var(--red)">UL-T</div>
+      <div class="uni-name">University of Venda</div>
+      <div class="uni-location">📍 Thohoyandou, Limpopo</div>
+      <div class="uni-type">Comprehensive university</div>
+      <div class="uni-dates">
+        <span>Opens: <strong>1 May 2026</strong></span>
+        <span>Closes: <strong>30 September 2026</strong></span>
+      </div>
+      <div class="uni-meta"><span class="uni-pill">5 faculties</span><span class="tag tag-teal">Open</span></div>
+      <div class="arrow">↗</div>
+    </a>
+
+    <!-- NORTH WEST -->
+    <a class="uni-card" href="https://studies.nwu.ac.za/undergraduate-studies/application" data-province="North West" data-type="Traditional" data-status="Open">
+      <div class="uni-logo" style="background:#F5EDD6;color:#8A6A1F">NWU</div>
+      <div class="uni-name">North-West University</div>
+      <div class="uni-location">📍 Mahikeng / Potchefstroom, North West</div>
+      <div class="uni-type">Traditional university</div>
+      <div class="uni-dates">
+        <span>Opens: <strong>1 April 2026</strong></span>
+        <span>Closes: <strong>30 August 2026</strong></span>
+      </div>
+      <div class="uni-meta"><span class="uni-pill">6 faculties</span><span class="tag tag-teal">Open</span></div>
+      <div class="arrow">↗</div>
+    </a>
+
+    <!-- FREE STATE -->
+    <a class="uni-card" href="https://apply.ufs.ac.za/Application/Start" data-province="Free State" data-type="Traditional" data-status="Open">
+      <div class="uni-logo" style="background:#EEEDFE;color:#534AB7">UFS</div>
+      <div class="uni-name">University of the Free State</div>
+      <div class="uni-location">📍 Bloemfontein, Free State</div>
+      <div class="uni-type">Traditional university</div>
+      <div class="uni-dates">
+        <span>Opens: <strong>1 April 2026</strong></span>
+        <span>Closes: <strong>30 June 2026</strong></span>
+      </div>
+      <div class="uni-meta"><span class="uni-pill">9 faculties</span><span class="tag tag-teal">Open</span></div>
+      <div class="arrow">↗</div>
+    </a>
+
+    <a class="uni-card" href="https://www.cut.ac.za/application-process/" data-province="Free State" data-type="University of Technology" data-status="Open">
+      <div class="uni-logo" style="background:#E2F0EE;color:var(--teal)">CUT</div>
+      <div class="uni-name">Central University of Technology</div>
+      <div class="uni-location">📍 Bloemfontein, Free State</div>
+      <div class="uni-type">University of Technology</div>
+      <div class="uni-dates">
+        <span>Opens: <strong>1 April 2026</strong></span>
+        <span>Closes: <strong>30 September 2026</strong></span>
+      </div>
+      <div class="uni-meta"><span class="uni-pill">4 faculties</span><span class="tag tag-teal">Open</span></div>
+      <div class="arrow">↗</div>
+    </a>
+
+    <!-- MPUMALANGA -->
+    <a class="uni-card" href="https://www.ump.ac.za/Study-with-us/Application-Process/Online-Applications" data-province="Mpumalanga" data-type="Traditional" data-status="Opening soon">
+      <div class="uni-logo" style="background:#F5EDD6;color:#8A6A1F">UMP</div>
+      <div class="uni-name">University of Mpumalanga</div>
+      <div class="uni-location">📍 Mbombela, Mpumalanga</div>
+      <div class="uni-type">Comprehensive university</div>
+      <div class="uni-dates">
+        <span>Opens: <strong>1 June 2026</strong></span>
+        <span>Closes: <strong>31 October 2026</strong></span>
+      </div>
+      <div class="uni-meta"><span class="uni-pill">4 faculties</span><span class="tag tag-gold">Opening soon</span></div>
+      <div class="arrow">↗</div>
+    </a>
+
+    <!-- NORTHERN CAPE -->
+    <a class="uni-card" href="https://www.spu.ac.za/" data-province="Northern Cape" data-type="Traditional" data-status="Opening soon">
+      <div class="uni-logo" style="background:#FAEAE8;color:var(--red)">SOL</div>
+      <div class="uni-name">Sol Plaatje University</div>
+      <div class="uni-location">📍 Kimberley, Northern Cape</div>
+      <div class="uni-type">Comprehensive university</div>
+      <div class="uni-dates">
+        <span>Opens: <strong>1 June 2026</strong></span>
+        <span>Closes: <strong>31 October 2026</strong></span>
+      </div>
+      <div class="uni-meta"><span class="uni-pill">3 faculties</span><span class="tag tag-gold">Opening soon</span></div>
+      <div class="arrow">↗</div>
+    </a>
+
+    <!-- SEFAKO (Gauteng/Limpopo) -->
+    <a class="uni-card" href="https://www.smu.ac.za/students/apply/online-application/" data-province="Limpopo" data-type="Traditional" data-status="Open">
+      <div class="uni-logo" style="background:#E2F0EE;color:var(--teal)">SMU</div>
+      <div class="uni-name">Sefako Makgatho Health Sciences University</div>
+      <div class="uni-location">📍 Ga-Rankuwa, Limpopo/Gauteng</div>
+      <div class="uni-type">Traditional university · Health Sciences</div>
+      <div class="uni-dates">
+        <span>Opens: <strong>1 April 2026</strong></span>
+        <span>Closes: <strong>31 July 2026</strong></span>
+      </div>
+      <div class="uni-meta"><span class="uni-pill">Health sciences</span><span class="tag tag-teal">Open</span></div>
+      <div class="arrow">↗</div>
+    </a>
+
+  </div>
+  <div class="no-results" id="noResults">No universities match your filters. Try adjusting your search.</div>
+</div>
+
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="logo" href="index.html">Study<span style="color:var(--gold)">Path</span></a>
+        <p>Making higher education accessible to every South African student.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Universities</h4>
+        <a href="universities.html">All universities</a>
+        <a href="universities.html">By province</a>
+        <a href="universities.html">Application dates</a>
+      </div>
+      <div class="footer-col">
+        <h4>Bursaries</h4>
+        <a href="bursaries.html">All bursaries</a>
+        <a href="bursaries.html">Government</a>
+        <a href="bursaries.html">Corporate</a>
+      </div>
+      <div class="footer-col">
+        <h4>About</h4>
+        <a href="index.html#how">How to apply</a>
+        <a href="#">Contact</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2026 StudyPath. All rights reserved.</p>
+      <div class="social-links"><a href="https://www.facebook.com/profile.php?id=61588972294581">Facebook</a><a href="https://x.com/SPath93455">Twitter / X</a><a href="https://www.instagram.com/stud.ypath?igsh=MThpc3R5ZGo2eWRkNw==">Instagram</a></div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // ── AUTO-STATUS ENGINE ──────────────────────────────────────────────────────
+  // Parses opening/closing dates from each card's .uni-dates text,
+  // then sets the correct status badge automatically every time the page loads.
+  // Status logic:
+  //   today < openDate              → "Opening soon"  (gold)
+  //   today >= openDate AND
+  //     closeDate - today <= 30d    → "Closing soon"  (red)
+  //   today >= openDate AND
+  //     today <= closeDate          → "Open"          (teal)
+  //   today > closeDate             → "Closed"        (gray)
+  //   special: "Year-round"         → "Always open"   (teal)
+
+  const MONTHS = {
+    january:1,february:2,march:3,april:4,may:5,june:6,
+    july:7,august:8,september:9,october:10,november:11,december:12
+  };
+
+  function parseDate(str) {
+    // expects e.g. "1 April 2026"
+    str = str.trim().toLowerCase();
+    const parts = str.split(/\s+/);
+    if (parts.length < 3) return null;
+    const day = parseInt(parts[0], 10);
+    const month = MONTHS[parts[1]];
+    const year = parseInt(parts[2], 10);
+    if (!day || !month || !year) return null;
+    return new Date(year, month - 1, day);
+  }
+
+  function computeStatus(openDate, closeDate) {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    if (!openDate || !closeDate) return null; // skip special cases
+    if (today < openDate) return 'Opening soon';
+    if (today > closeDate) return 'Closed';
+    const daysLeft = (closeDate - today) / (1000 * 60 * 60 * 24);
+    if (daysLeft <= 30) return 'Closing soon';
+    return 'Open';
+  }
+
+  function tagClass(status) {
+    return {
+      'Open': 'tag-teal',
+      'Opening soon': 'tag-gold',
+      'Closing soon': 'tag-red',
+      'Closed': 'tag-gray',
+      'Always open': 'tag-teal'
+    }[status] || 'tag-gray';
+  }
+
+  function updateStatuses() {
+    document.querySelectorAll('.uni-card').forEach(card => {
+      const spans = card.querySelectorAll('.uni-dates span');
+      let openStr = '', closeStr = '';
+      spans.forEach(s => {
+        const strong = s.querySelector('strong');
+        if (!strong) return;
+        const label = s.textContent.toLowerCase();
+        const val = strong.textContent.trim();
+        if (label.includes('open')) openStr = val;
+        if (label.includes('clos')) closeStr = val;
+      });
+
+      // Special case: year-round / semester
+      if (openStr.toLowerCase().includes('year') || closeStr.toLowerCase().includes('semester')) {
+        const tagEl = card.querySelector('.tag');
+        if (tagEl) { tagEl.className = 'tag tag-teal'; tagEl.textContent = 'Always open'; }
+        card.dataset.status = 'Always open';
+        return;
+      }
+
+      const openDate = parseDate(openStr);
+      const closeDate = parseDate(closeStr);
+      const status = computeStatus(openDate, closeDate);
+      if (!status) return;
+
+      // Update badge
+      const tagEl = card.querySelector('.tag');
+      if (tagEl) {
+        tagEl.className = 'tag ' + tagClass(status);
+        tagEl.textContent = status;
+      }
+      // Update data-status so filters work correctly
+      card.dataset.status = status;
+    });
+  }
+
+  // ── FILTER ──────────────────────────────────────────────────────────────────
+  function filterCards() {
+    const search = document.getElementById('searchInput').value.toLowerCase();
+    const province = document.getElementById('provinceFilter').value;
+    const type = document.getElementById('typeFilter').value;
+    const status = document.getElementById('statusFilter').value;
+    const cards = document.querySelectorAll('.uni-card');
+    let visible = 0;
+    cards.forEach(card => {
+      const name = card.querySelector('.uni-name').textContent.toLowerCase();
+      const loc = card.querySelector('.uni-location').textContent.toLowerCase();
+      const cardProvince = card.dataset.province || '';
+      const cardType = card.dataset.type || '';
+      const cardStatus = card.dataset.status || '';
+      const matchSearch = !search || name.includes(search) || loc.includes(search);
+      const matchProvince = !province || cardProvince === province;
+      const matchType = !type || cardType === type;
+      const matchStatus = !status || cardStatus === status;
+      if (matchSearch && matchProvince && matchType && matchStatus) {
+        card.classList.remove('hidden'); visible++;
+      } else {
+        card.classList.add('hidden');
+      }
+    });
+    document.getElementById('resultsCount').textContent = `Showing ${visible} ${visible === 1 ? 'university' : 'universities'}`;
+    document.getElementById('noResults').style.display = visible === 0 ? 'block' : 'none';
+  }
+
+  // Run on load
+  updateStatuses();
+  filterCards();
+</script>
+</body>
+</html>

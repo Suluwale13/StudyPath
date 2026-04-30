@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>StudyPath — Universities & Bursaries in South Africa</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --cream: #F7F4EE; --ink: #1A1714; --ink-60: #6B6560; --ink-30: #C4BFB8;
+    --gold: #C9A84C; --gold-light: #F5EDD6; --teal: #1A5C52; --teal-light: #E2F0EE;
+    --red: #C0392B; --red-light: #FAEAE8;
+    --serif: 'Instrument Serif', Georgia, serif; --sans: 'DM Sans', system-ui, sans-serif;
+    --radius: 10px; --transition: 0.2s ease;
+  }
+  html { scroll-behavior: smooth; }
+  body { font-family: var(--sans); background: var(--cream); color: var(--ink); line-height: 1.6; }
+  .container { max-width: 1160px; margin: 0 auto; padding: 0 24px; }
+  .tag { display: inline-block; font-size: 11px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; padding: 4px 12px; border-radius: 20px; }
+  .tag-gold { background: var(--gold-light); color: #8A6A1F; }
+  .tag-teal { background: var(--teal-light); color: var(--teal); }
+  .tag-red  { background: var(--red-light); color: var(--red); }
+
+  nav { position: sticky; top: 0; z-index: 100; background: rgba(247,244,238,0.92); backdrop-filter: blur(12px); border-bottom: 1px solid var(--ink-30); }
+  .nav-inner { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+  .logo { font-family: var(--serif); font-size: 22px; color: var(--ink); text-decoration: none; letter-spacing: -0.02em; }
+  .logo span { color: var(--gold); }
+  .nav-links { display: flex; gap: 4px; list-style: none; }
+  .nav-links a { font-size: 14px; color: var(--ink-60); text-decoration: none; padding: 6px 12px; border-radius: 6px; transition: var(--transition); }
+  .nav-links a:hover, .nav-links a.active { color: var(--ink); background: rgba(26,23,20,0.06); }
+  .nav-cta { font-size: 13px; font-weight: 500; padding: 8px 18px; background: var(--ink); color: var(--cream); border-radius: 6px; text-decoration: none; transition: var(--transition); }
+  .nav-cta:hover { background: #2d2a27; }
+
+  .hero { padding: 80px 0 64px; border-bottom: 1px solid var(--ink-30); display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center; }
+  .hero-eyebrow { font-size: 12px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold); margin-bottom: 20px; }
+  .hero h1 { font-family: var(--serif); font-size: clamp(38px, 5vw, 58px); line-height: 1.08; letter-spacing: -0.02em; margin-bottom: 20px; }
+  .hero h1 em { font-style: italic; color: var(--teal); }
+  .hero-sub { font-size: 17px; color: var(--ink-60); line-height: 1.65; margin-bottom: 32px; font-weight: 300; }
+  .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+  .btn-primary { display: inline-flex; align-items: center; gap: 6px; background: var(--teal); color: #fff; font-size: 14px; font-weight: 500; padding: 12px 22px; border-radius: 8px; text-decoration: none; transition: var(--transition); border: none; cursor: pointer; }
+  .btn-primary:hover { background: #134840; }
+  .btn-outline { display: inline-flex; align-items: center; gap: 6px; background: transparent; color: var(--ink); font-size: 14px; font-weight: 500; padding: 12px 22px; border-radius: 8px; text-decoration: none; border: 1px solid var(--ink-30); transition: var(--transition); cursor: pointer; }
+  .btn-outline:hover { border-color: var(--ink-60); }
+
+  .search-box { background: #fff; border: 1px solid var(--ink-30); border-radius: 12px; overflow: hidden; box-shadow: 0 4px 24px rgba(26,23,20,0.08); }
+  .search-top { display: flex; align-items: center; padding: 14px 18px; gap: 10px; border-bottom: 1px solid #EEEBE5; }
+  .search-top input { flex: 1; border: none; outline: none; font-family: var(--sans); font-size: 15px; background: transparent; color: var(--ink); }
+  .search-top input::placeholder { color: var(--ink-30); }
+  .search-btn { background: var(--teal); color: #fff; border: none; padding: 8px 16px; border-radius: 6px; font-size: 13px; font-weight: 500; cursor: pointer; }
+  .search-filters { display: flex; }
+  .filter-btn { flex: 1; background: none; border: none; border-right: 1px solid #EEEBE5; padding: 12px 16px; font-size: 13px; color: var(--ink-60); cursor: pointer; text-align: left; transition: var(--transition); }
+  .filter-btn:last-child { border-right: none; }
+  .filter-btn:hover { background: var(--cream); }
+  .filter-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-30); display: block; margin-bottom: 2px; }
+
+  .stats-bar { display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 1px solid var(--ink-30); }
+  .stat-item { padding: 28px 0; text-align: center; border-right: 1px solid var(--ink-30); }
+  .stat-item:last-child { border-right: none; }
+  .stat-num { font-family: var(--serif); font-size: 40px; line-height: 1; letter-spacing: -0.02em; }
+  .stat-label { font-size: 13px; color: var(--ink-60); margin-top: 4px; }
+
+  .section-header { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 28px; }
+  .section-header h2 { font-family: var(--serif); font-size: 32px; letter-spacing: -0.02em; }
+  .section-header h2 em { font-style: italic; color: var(--teal); }
+  .view-all { font-size: 13px; color: var(--teal); text-decoration: none; font-weight: 500; white-space: nowrap; }
+  .view-all:hover { text-decoration: underline; }
+
+  .universities { padding: 64px 0; border-bottom: 1px solid var(--ink-30); }
+  .uni-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .uni-card { background: #fff; border: 1px solid var(--ink-30); border-radius: var(--radius); padding: 24px; text-decoration: none; color: var(--ink); transition: var(--transition); position: relative; overflow: hidden; display: block; }
+  .uni-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--teal); transform: scaleX(0); transition: var(--transition); transform-origin: left; }
+  .uni-card:hover { border-color: var(--teal); box-shadow: 0 6px 24px rgba(26,92,82,0.1); }
+  .uni-card:hover::before { transform: scaleX(1); }
+  .uni-logo { width: 48px; height: 48px; border-radius: 8px; margin-bottom: 14px; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 500; }
+  .uni-name { font-size: 15px; font-weight: 500; margin-bottom: 4px; }
+  .uni-location { font-size: 13px; color: var(--ink-60); margin-bottom: 8px; }
+  .uni-dates { font-size: 12px; color: var(--ink-60); margin-bottom: 12px; }
+  .uni-dates strong { color: var(--ink); }
+  .uni-meta { display: flex; gap: 8px; flex-wrap: wrap; }
+  .uni-pill { font-size: 11px; padding: 3px 10px; border-radius: 20px; background: var(--cream); color: var(--ink-60); border: 1px solid var(--ink-30); }
+  .uni-card .arrow { position: absolute; bottom: 20px; right: 20px; font-size: 18px; color: var(--ink-30); transition: var(--transition); }
+  .uni-card:hover .arrow { color: var(--teal); transform: translate(2px,-2px); }
+
+  .bursaries { padding: 64px 0; border-bottom: 1px solid var(--ink-30); background: #fff; }
+  .filter-row { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+  .filter-select { font-family: var(--sans); font-size: 13px; padding: 8px 14px; border: 1px solid var(--ink-30); border-radius: 6px; background: var(--cream); color: var(--ink); cursor: pointer; outline: none; }
+  .filter-select:focus { border-color: var(--teal); }
+  .bursary-table { width: 100%; border-collapse: collapse; }
+  .bursary-table th { text-align: left; font-size: 11px; font-weight: 500; letter-spacing: 0.07em; text-transform: uppercase; color: var(--ink-60); padding: 10px 16px; border-bottom: 1px solid var(--ink-30); background: var(--cream); }
+  .bursary-table td { padding: 13px 16px; border-bottom: 1px solid #EEEBE5; font-size: 14px; vertical-align: middle; }
+  .bursary-table tr:last-child td { border-bottom: none; }
+  .bursary-table tr:hover td { background: var(--cream); }
+  .bursary-table a { color: var(--teal); text-decoration: none; font-weight: 500; }
+  .bursary-table a:hover { text-decoration: underline; }
+  .value-badge { font-size: 12px; font-weight: 500; color: #8A6A1F; }
+  .table-wrap { border: 1px solid var(--ink-30); border-radius: var(--radius); overflow: hidden; }
+  .date-col { font-size: 12px; color: var(--ink-60); white-space: nowrap; }
+  .date-col strong { color: var(--ink); display: block; }
+
+  .how { padding: 64px 0; border-bottom: 1px solid var(--ink-30); }
+  .steps-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; position: relative; }
+  .steps-grid::after { content: ''; position: absolute; top: 20px; left: 10%; right: 10%; height: 1px; background: linear-gradient(to right, transparent, var(--ink-30), var(--ink-30), transparent); z-index: 0; }
+  .step { text-align: center; padding: 0 16px; position: relative; z-index: 1; }
+  .step-circle { width: 40px; height: 40px; border-radius: 50%; background: var(--teal); color: #fff; font-size: 15px; font-weight: 500; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; font-family: var(--serif); }
+  .step h3 { font-size: 15px; font-weight: 500; margin-bottom: 6px; }
+  .step p { font-size: 13px; color: var(--ink-60); line-height: 1.6; }
+
+  .cta-banner { margin: 64px 0; background: var(--teal); border-radius: 16px; padding: 56px 60px; display: grid; grid-template-columns: 1fr auto; gap: 40px; align-items: center; }
+  .cta-banner h2 { font-family: var(--serif); font-size: 32px; color: #fff; letter-spacing: -0.02em; line-height: 1.2; margin-bottom: 8px; }
+  .cta-banner p { font-size: 15px; color: rgba(255,255,255,0.72); font-weight: 300; }
+  .email-form { display: flex; gap: 8px; }
+  .email-form input { font-family: var(--sans); font-size: 14px; padding: 12px 18px; border: 1.5px solid rgba(255,255,255,0.25); border-radius: 8px; background: rgba(255,255,255,0.12); color: #fff; outline: none; width: 260px; }
+  .email-form input::placeholder { color: rgba(255,255,255,0.45); }
+  .email-form input:focus { border-color: rgba(255,255,255,0.6); }
+  .email-form button { background: var(--gold); color: var(--ink); font-size: 14px; font-weight: 500; padding: 12px 22px; border-radius: 8px; border: none; cursor: pointer; white-space: nowrap; transition: var(--transition); }
+  .email-form button:hover { background: #b8952e; }
+
+  footer { background: var(--ink); color: var(--cream); padding: 56px 0 32px; }
+  .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 40px; margin-bottom: 48px; }
+  .footer-brand p { font-size: 14px; color: rgba(247,244,238,0.5); margin-top: 12px; line-height: 1.6; font-weight: 300; }
+  .footer-col h4 { font-size: 12px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(247,244,238,0.4); margin-bottom: 16px; }
+  .footer-col a { display: block; font-size: 14px; color: rgba(247,244,238,0.7); text-decoration: none; margin-bottom: 10px; transition: var(--transition); }
+  .footer-col a:hover { color: var(--cream); }
+  .footer-bottom { border-top: 1px solid rgba(247,244,238,0.1); padding-top: 24px; display: flex; justify-content: space-between; align-items: center; }
+  .footer-bottom p { font-size: 13px; color: rgba(247,244,238,0.35); }
+  .social-links { display: flex; gap: 16px; }
+  .social-links a { font-size: 13px; color: rgba(247,244,238,0.45); text-decoration: none; transition: var(--transition); }
+  .social-links a:hover { color: var(--cream); }
+
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+  .hero-left > * { animation: fadeUp 0.6s ease both; }
+  .hero-left > *:nth-child(1) { animation-delay: 0.05s; }
+  .hero-left > *:nth-child(2) { animation-delay: 0.15s; }
+  .hero-left > *:nth-child(3) { animation-delay: 0.22s; }
+  .hero-left > *:nth-child(4) { animation-delay: 0.30s; }
+  .hero-right { animation: fadeUp 0.6s ease 0.4s both; }
+
+  @media (max-width: 900px) { .hero { grid-template-columns: 1fr; gap: 40px; } .uni-grid { grid-template-columns: repeat(2, 1fr); } .steps-grid { grid-template-columns: repeat(2, 1fr); gap: 32px; } .steps-grid::after { display: none; } .cta-banner { grid-template-columns: 1fr; } .footer-grid { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 600px) { .nav-links { display: none; } .uni-grid { grid-template-columns: 1fr; } .cta-banner { padding: 36px 28px; } .email-form { flex-direction: column; } .email-form input { width: 100%; } .footer-grid { grid-template-columns: 1fr; } .stats-bar { grid-template-columns: 1fr; } .stat-item { border-right: none; border-bottom: 1px solid var(--ink-30); } .stat-item:last-child { border-bottom: none; } }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="container">
+    <div class="nav-inner">
+      <a class="logo" href="index.html">Study<span>Path</span></a>
+      <ul class="nav-links">
+        <li><a href="universities.html">Universities</a></li>
+        <li><a href="bursaries.html">Bursaries</a></li>
+        <li><a href="index.html#how">How to apply</a></li>
+      </ul>
+      <a class="nav-cta" href="bursaries.html">Find funding</a>
+    </div>
+  </div>
+</nav>
+
+<section style="border-bottom:1px solid var(--ink-30)">
+  <div class="container">
+    <div class="hero">
+      <div class="hero-left">
+        <p class="hero-eyebrow">South Africa's study guide</p>
+        <h1>Find your university &amp; <em>secure your funding</em></h1>
+        <p class="hero-sub">Everything you need to apply to universities and bursaries across South Africa — in one place, for free.</p>
+        <div class="hero-actions">
+          <a class="btn-primary" href="universities.html">Browse universities</a>
+          <a class="btn-outline" href="bursaries.html">Find bursaries</a>
+        </div>
+      </div>
+      <div class="hero-right">
+        <div class="search-box">
+          <div class="search-top">
+            <span style="color:var(--ink-60)">&#128269;</span>
+            <input type="text" placeholder="Search universities, bursaries, or fields of study…" />
+            <button class="search-btn">Search</button>
+          </div>
+          <div class="search-filters">
+            <button class="filter-btn"><span class="filter-label">Province</span>All provinces</button>
+            <button class="filter-btn"><span class="filter-label">Field</span>Any field</button>
+            <button class="filter-btn"><span class="filter-label">Type</span>University / TVET</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="container">
+  <div class="stats-bar">
+    <div class="stat-item"><div class="stat-num">26+</div><div class="stat-label">Universities listed</div></div>
+    <div class="stat-item"><div class="stat-num">500+</div><div class="stat-label">Bursaries available</div></div>
+    <div class="stat-item"><div class="stat-num">50 000+</div><div class="stat-label">Students helped</div></div>
+  </div>
+</div>
+
+<!-- FEATURED UNIVERSITIES -->
+<section class="universities" id="universities">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <p style="font-size:13px;color:var(--ink-60);text-transform:uppercase;letter-spacing:0.08em;font-weight:500;margin-bottom:8px;">Step 1</p>
+        <h2>Browse <em>universities</em></h2>
+      </div>
+      <a class="view-all" href="universities.html">View all 26 universities →</a>
+    </div>
+    <div class="uni-grid">
+      <a class="uni-card" href="https://applyonline.uct.ac.za/">
+        <div class="uni-logo" style="background:#E2F0EE;color:var(--teal)">UCT</div>
+        <div class="uni-name">University of Cape Town</div>
+        <div class="uni-location">📍 Cape Town, Western Cape</div>
+        <div class="uni-dates">Opens: <strong>1 Apr 2026</strong> · Closes: <strong>31 Jul 2026</strong></div>
+        <div class="uni-meta"><span class="uni-pill">6 faculties</span><span class="tag tag-teal">Open</span></div>
+        <div class="arrow">↗</div>
+      </a>
+      <a class="uni-card" href="https://www.wits.ac.za/undergraduate/apply-to-wits/">
+        <div class="uni-logo" style="background:#F5EDD6;color:#8A6A1F">WITS</div>
+        <div class="uni-name">University of the Witwatersrand</div>
+        <div class="uni-location">📍 Johannesburg, Gauteng</div>
+        <div class="uni-dates">Opens: <strong>1 Apr 2026</strong> · Closes: <strong>30 Jun 2026</strong></div>
+        <div class="uni-meta"><span class="uni-pill">11 faculties</span><span class="tag tag-teal">Open</span></div>
+        <div class="arrow">↗</div>
+      </a>
+      <a class="uni-card" href="https://www.up.ac.za/online-application">
+        <div class="uni-logo" style="background:#EEEDFE;color:#534AB7">UP</div>
+        <div class="uni-name">University of Pretoria</div>
+        <div class="uni-location">📍 Pretoria, Gauteng</div>
+        <div class="uni-dates">Opens: <strong>1 Mar 2026</strong> · Closes: <strong>30 Jun 2026</strong></div>
+        <div class="uni-meta"><span class="uni-pill">9 faculties</span><span class="tag tag-red">Closing soon</span></div>
+        <div class="arrow">↗</div>
+      </a>
+    </div>
+    <div style="text-align:center;margin-top:28px">
+      <a class="btn-outline" href="universities.html">View all 26 universities</a>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURED BURSARIES -->
+<section class="bursaries" id="bursaries">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <p style="font-size:13px;color:var(--ink-60);text-transform:uppercase;letter-spacing:0.08em;font-weight:500;margin-bottom:8px;">Step 2</p>
+        <h2>Open <em>bursaries</em></h2>
+      </div>
+      <a class="view-all" href="bursaries.html">View all 500+ bursaries →</a>
+    </div>
+    <div class="table-wrap">
+      <table class="bursary-table">
+        <thead>
+          <tr>
+            <th>Bursary name</th>
+            <th>Field</th>
+            <th>Value</th>
+            <th>Opens</th>
+            <th>Closes</th>
+            <th>Status</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>NSFAS Grant</strong></td>
+            <td>All fields</td>
+            <td><span class="value-badge">Full (tuition + living)</span></td>
+            <td class="date-col">1 Sep 2025</td>
+            <td class="date-col"><strong>31 Jan 2026</strong></td>
+            <td><span class="tag tag-teal">Open</span></td>
+            <td><a href="bursaries.html">View →</a></td>
+          </tr>
+          <tr>
+            <td><strong>Nedbank Bursary</strong></td>
+            <td>Finance &amp; Accounting</td>
+            <td><span class="value-badge">Full tuition</span></td>
+            <td class="date-col">1 Feb 2026</td>
+            <td class="date-col"><strong>31 May 2026</strong></td>
+            <td><span class="tag tag-teal">Open</span></td>
+            <td><a href="bursaries.html">View →</a></td>
+          </tr>
+          <tr>
+            <td><strong>Eskom Engineering Bursary</strong></td>
+            <td>Engineering</td>
+            <td><span class="value-badge">Full + stipend</span></td>
+            <td class="date-col">1 Jan 2026</td>
+            <td class="date-col"><strong>30 Apr 2026</strong></td>
+            <td><span class="tag tag-red">Closing soon</span></td>
+            <td><a href="bursaries.html">View →</a></td>
+          </tr>
+          <tr>
+            <td><strong>Sasol Bursary</strong></td>
+            <td>Engineering / Science</td>
+            <td><span class="value-badge">Full tuition</span></td>
+            <td class="date-col">1 Mar 2026</td>
+            <td class="date-col"><strong>30 Jun 2026</strong></td>
+            <td><span class="tag tag-teal">Open</span></td>
+            <td><a href="bursaries.html">View →</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div style="text-align:center;margin-top:28px">
+      <a class="btn-outline" href="bursaries.html">View all 500+ bursaries</a>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how" id="how">
+  <div class="container">
+    <div class="section-header" style="justify-content:center;text-align:center;flex-direction:column;gap:8px;margin-bottom:48px;">
+      <h2>How to <em>apply</em></h2>
+      <p style="font-size:15px;color:var(--ink-60);font-weight:300;">Four simple steps to secure your study funding</p>
+    </div>
+    <div class="steps-grid">
+      <div class="step"><div class="step-circle">1</div><h3>Search</h3><p>Find universities and bursaries that match your field, province, and academic results.</p></div>
+      <div class="step"><div class="step-circle">2</div><h3>Compare</h3><p>Review requirements, values, deadlines, and which expenses each bursary covers.</p></div>
+      <div class="step"><div class="step-circle">3</div><h3>Apply</h3><p>Follow direct links to each institution's official application portal. No middleman.</p></div>
+      <div class="step"><div class="step-circle">4</div><h3>Track</h3><p>Save favourites and get deadline reminders by email.</p></div>
+    </div>
+  </div>
+</section>
+
+<div class="container">
+  <div class="cta-banner">
+    <div>
+      <h2>Don't miss out on funding</h2>
+      <p>Get notified when new bursaries open that match your profile — free, no spam.</p>
+    </div>
+    <div>
+      <div class="email-form">
+        <input type="email" placeholder="your@email.com" />
+        <button type="button">Notify me</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="logo" href="index.html">Study<span style="color:var(--gold)">Path</span></a>
+        <p>Making higher education and funding information accessible to every South African student.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Universities</h4>
+        <a href="universities.html">All universities</a>
+        <a href="universities.html">By province</a>
+        <a href="universities.html">Application dates</a>
+        <a href="universities.html">TVET colleges</a>
+      </div>
+      <div class="footer-col">
+        <h4>Bursaries</h4>
+        <a href="bursaries.html">All bursaries</a>
+        <a href="bursaries.html">Government</a>
+        <a href="bursaries.html">Corporate</a>
+        <a href="bursaries.html">Postgraduate</a>
+      </div>
+      <div class="footer-col">
+        <h4>About</h4>
+        <a href="index.html#how">How to apply</a>
+        <a href="#">Blog</a>
+        <a href="#">About us</a>
+        <a href="#">Contact</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2026 StudyPath. All rights reserved.</p>
+      <div class="social-links"><a href="https://www.facebook.com/profile.php?id=61588972294581">Facebook</a><a href="https://x.com/SPath93455">Twitter / X</a><a href="https://www.instagram.com/stud.ypath?igsh=MThpc3R5ZGo2eWRkNw==">Instagram</a></div>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

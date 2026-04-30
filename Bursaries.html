@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>All Bursaries — StudyPath</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --cream: #F7F4EE; --ink: #1A1714; --ink-60: #6B6560; --ink-30: #C4BFB8;
+    --gold: #C9A84C; --gold-light: #F5EDD6; --teal: #1A5C52; --teal-light: #E2F0EE;
+    --red: #C0392B; --red-light: #FAEAE8;
+    --serif: 'Instrument Serif', Georgia, serif; --sans: 'DM Sans', system-ui, sans-serif;
+    --radius: 10px; --transition: 0.2s ease;
+  }
+  body { font-family: var(--sans); background: var(--cream); color: var(--ink); line-height: 1.6; }
+  .container { max-width: 1160px; margin: 0 auto; padding: 0 24px; }
+  .tag { display: inline-block; font-size: 11px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; padding: 4px 12px; border-radius: 20px; }
+  .tag-gold { background: var(--gold-light); color: #8A6A1F; }
+  .tag-teal { background: var(--teal-light); color: var(--teal); }
+  .tag-red  { background: var(--red-light); color: var(--red); }
+  .tag-gray { background: #EEEBE5; color: var(--ink-60); }
+
+  nav { position: sticky; top: 0; z-index: 100; background: rgba(247,244,238,0.92); backdrop-filter: blur(12px); border-bottom: 1px solid var(--ink-30); }
+  .nav-inner { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+  .logo { font-family: var(--serif); font-size: 22px; color: var(--ink); text-decoration: none; letter-spacing: -0.02em; }
+  .logo span { color: var(--gold); }
+  .nav-links { display: flex; gap: 4px; list-style: none; }
+  .nav-links a { font-size: 14px; color: var(--ink-60); text-decoration: none; padding: 6px 12px; border-radius: 6px; transition: var(--transition); }
+  .nav-links a:hover, .nav-links a.active { color: var(--ink); background: rgba(26,23,20,0.06); }
+  .nav-cta { font-size: 13px; font-weight: 500; padding: 8px 18px; background: var(--ink); color: var(--cream); border-radius: 6px; text-decoration: none; transition: var(--transition); }
+  .nav-cta:hover { background: #2d2a27; }
+
+  .page-hero { padding: 52px 0 40px; border-bottom: 1px solid var(--ink-30); }
+  .breadcrumb { font-size: 13px; color: var(--ink-60); margin-bottom: 16px; }
+  .breadcrumb a { color: var(--teal); text-decoration: none; }
+  .breadcrumb a:hover { text-decoration: underline; }
+  .page-hero h1 { font-family: var(--serif); font-size: clamp(32px,4vw,48px); letter-spacing: -0.02em; margin-bottom: 10px; }
+  .page-hero h1 em { font-style: italic; color: var(--teal); }
+  .page-hero p { font-size: 16px; color: var(--ink-60); font-weight: 300; }
+
+  .filters-bar { padding: 20px 0; border-bottom: 1px solid var(--ink-30); background: #fff; position: sticky; top: 64px; z-index: 50; }
+  .filters-inner { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .filter-select { font-family: var(--sans); font-size: 13px; padding: 8px 14px; border: 1px solid var(--ink-30); border-radius: 6px; background: var(--cream); color: var(--ink); cursor: pointer; outline: none; }
+  .filter-select:focus { border-color: var(--teal); }
+  .search-input { font-family: var(--sans); font-size: 13px; padding: 8px 14px; border: 1px solid var(--ink-30); border-radius: 6px; background: var(--cream); color: var(--ink); outline: none; width: 220px; }
+  .search-input:focus { border-color: var(--teal); }
+  .results-count { font-size: 13px; color: var(--ink-60); margin-left: auto; }
+
+  .table-section { padding: 40px 0; }
+  .table-wrap { border: 1px solid var(--ink-30); border-radius: var(--radius); overflow: hidden; background: #fff; }
+  .bursary-table { width: 100%; border-collapse: collapse; }
+  .bursary-table th { text-align: left; font-size: 11px; font-weight: 500; letter-spacing: 0.07em; text-transform: uppercase; color: var(--ink-60); padding: 12px 16px; border-bottom: 1px solid var(--ink-30); background: var(--cream); white-space: nowrap; }
+  .bursary-table td { padding: 14px 16px; border-bottom: 1px solid #EEEBE5; font-size: 14px; vertical-align: middle; }
+  .bursary-table tr:last-child td { border-bottom: none; }
+  .bursary-table tr.hidden { display: none; }
+  .bursary-table tr:not(.hidden):hover td { background: #FAFAF8; }
+  .bname { font-weight: 500; color: var(--ink); }
+  .bsub { font-size: 12px; color: var(--ink-60); margin-top: 2px; }
+  .value-badge { font-size: 12px; font-weight: 500; color: #8A6A1F; }
+  .date-cell { font-size: 13px; color: var(--ink); white-space: nowrap; }
+  .date-cell small { display: block; font-size: 11px; color: var(--ink-60); margin-top: 1px; }
+  .no-results { text-align: center; padding: 60px 20px; color: var(--ink-60); font-size: 15px; display: none; }
+
+  footer { background: var(--ink); color: var(--cream); padding: 56px 0 32px; margin-top: 40px; }
+  .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 40px; margin-bottom: 48px; }
+  .footer-brand p { font-size: 14px; color: rgba(247,244,238,0.5); margin-top: 12px; line-height: 1.6; font-weight: 300; }
+  .footer-col h4 { font-size: 12px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(247,244,238,0.4); margin-bottom: 16px; }
+  .footer-col a { display: block; font-size: 14px; color: rgba(247,244,238,0.7); text-decoration: none; margin-bottom: 10px; }
+  .footer-col a:hover { color: var(--cream); }
+  .footer-bottom { border-top: 1px solid rgba(247,244,238,0.1); padding-top: 24px; display: flex; justify-content: space-between; align-items: center; }
+  .footer-bottom p { font-size: 13px; color: rgba(247,244,238,0.35); }
+  .social-links { display: flex; gap: 16px; }
+  .social-links a { font-size: 13px; color: rgba(247,244,238,0.45); text-decoration: none; }
+  .social-links a:hover { color: var(--cream); }
+
+  @media (max-width: 900px) { .footer-grid { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 700px) { .nav-links { display: none; }  .footer-grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="container">
+    <div class="nav-inner">
+      <a class="logo" href="index.html">Study<span>Path</span></a>
+      <ul class="nav-links">
+        <li><a href="universities.html">Universities</a></li>
+        <li><a href="bursaries.html" class="active">Bursaries</a></li>
+        <li><a href="index.html#how">How to apply</a></li>
+      </ul>
+      <a class="nav-cta" href="bursaries.html">Find funding</a>
+    </div>
+  </div>
+</nav>
+
+<div class="page-hero">
+  <div class="container">
+    <div class="breadcrumb"><a href="index.html">Home</a> › Bursaries</div>
+    <h1>All <em>bursaries</em> available in South Africa</h1>
+    <p>Government, corporate, and foundation bursaries — with opening dates, closing dates, and direct apply links.</p>
+  </div>
+</div>
+
+<div class="filters-bar">
+  <div class="container">
+    <div class="filters-inner">
+      <input class="search-input" type="text" id="searchInput" placeholder="Search bursary name…" oninput="filterRows()" />
+      <select class="filter-select" id="fieldFilter" onchange="filterRows()">
+        <option value="">All fields</option>
+        <option>All fields</option>
+        <option>Engineering</option>
+        <option>Finance &amp; Accounting</option>
+        <option>Medicine &amp; Health</option>
+        <option>Law</option>
+        <option>IT &amp; Computer Science</option>
+        <option>Natural Sciences</option>
+        <option>Education</option>
+        <option>Agriculture</option>
+        <option>Social Sciences</option>
+        <option>Actuarial Science</option>
+        <option>Research / Postgrad</option>
+        <option>Built Environment</option>
+        <option>Mining</option>
+      </select>
+      <select class="filter-select" id="funderFilter" onchange="filterRows()">
+        <option value="">All funders</option>
+        <option>Government</option>
+        <option>Corporate</option>
+        <option>NGO / Foundation</option>
+      </select>
+      <select class="filter-select" id="statusFilter" onchange="filterRows()">
+        <option value="">Any status</option>
+        <option>Open</option>
+        <option>Closing soon</option>
+        <option>Opening soon</option>
+        <option>Closed</option>
+      </select>
+      <select class="filter-select" id="valueFilter" onchange="filterRows()">
+        <option value="">Any value</option>
+        <option>Full (tuition + living)</option>
+        <option>Full tuition</option>
+        <option>Partial</option>
+      </select>
+      <span class="results-count" id="resultsCount">Showing all bursaries</span>
+    </div>
+  </div>
+</div>
+
+<div class="table-section">
+  <div class="container">
+    <div class="table-wrap">
+      <table class="bursary-table" id="bursaryTable">
+        <thead>
+          <tr>
+            <th>Bursary</th>
+            <th>Field of study</th>
+            <th>Value</th>
+            <th>Funder</th>
+            <th>Opens</th>
+            <th>Closes</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="bursaryBody">
+
+          <!-- GOVERNMENT -->
+          <tr data-field="All fields" data-funder="Government" data-status="Open" data-value="Full (tuition + living)">
+            <td><div class="bname">NSFAS Grant</div><div class="bsub">National Student Financial Aid Scheme</div></td>
+            <td>All fields</td>
+            <td><span class="value-badge">Full (tuition + living)</span></td>
+            <td>Government</td>
+            <td class="date-cell">1 Sep 2025<small>Applications open</small></td>
+            <td class="date-cell">31 Jan 2026<small>Final deadline</small></td>
+            <td><span class="tag tag-teal">Open</span></td>
+          </tr>
+
+          <tr data-field="Research / Postgrad" data-funder="Government" data-status="Opening soon" data-value="Partial">
+            <td><div class="bname">NRF Postgraduate Bursary</div><div class="bsub">National Research Foundation</div></td>
+            <td>Research / Postgrad</td>
+            <td><span class="value-badge">Partial</span></td>
+            <td>Government</td>
+            <td class="date-cell">1 Jun 2026<small>Opens soon</small></td>
+            <td class="date-cell">31 Aug 2026<small>Deadline</small></td>
+            <td><span class="tag tag-gold">Opening soon</span></td>
+          </tr>
+
+          <tr data-field="Agriculture" data-funder="Government" data-status="Open" data-value="Full tuition">
+            <td><div class="bname">DAFF Bursary</div><div class="bsub">Dept. of Agriculture, Forestry &amp; Fisheries</div></td>
+            <td>Agriculture</td>
+            <td><span class="value-badge">Full tuition</span></td>
+            <td>Government</td>
+            <td class="date-cell">1 Feb 2026<small>Applications open</small></td>
+            <td class="date-cell">31 May 2026<small>Deadline</small></td>
+            <td><span class="tag tag-teal">Open</span></td>
+          </tr>
+
+          <tr data-field="Education" data-funder="Government" data-status="Open" data-value="Full (tuition + living)">
+            <td><div class="bname">Funza Lushaka Bursary</div><div class="bsub">Dept. of Basic Education — for teachers</div></td>
+            <td>Education</td>
+            <td><span class="value-badge">Full (tuition + living)</span></td>
+            <td>Government</td>
+            <td class="date-cell">1 Oct 2025<small>Applications open</small></td>
+            <td class="date-cell">30 Apr 2026<small>Deadline</small></td>
+            <td><span class="tag tag-teal">Open</span></td>
+          </tr>
+
+          <tr data-field="Medicine &amp; Health" data-funder="Government" data-status="Open" data-value="Full (tuition + living)">
+            <td><div class="bname">Health Professions Bursary</div><div class="bsub">Dept. of Health — doctors, nurses, allied health</div></td>
+            <td>Medicine &amp; Health</td>
+            <td><span class="value-badge">Full (tuition + living)</span></td>
+            <td>Government</td>
+            <td class="date-cell">1 Jan 2026<small>Applications open</small></td>
+            <td class="date-cell">31 May 2026<small>Deadline</small></td>
+            <td><span class="tag tag-teal">Open</span></td>
+          </tr>
+
+          <tr data-field="Social Sciences" data-funder="Government" data-status="Open" data-value="Partial">
+            <td><div class="bname">SAQA Bursary</div><div class="bsub">South African Qualifications Authority</div></td>
+            <td>Social Sciences</td>
+            <td><span class="value-badge">Partial</span></td>
+            <td>Government</td>
+            <td class="date-cell">1 Mar 2026<small>Applications open</small></td>
+            <td class="date-cell">30 Jun 2026<small>Deadline</small></td>
+            <td><span class="tag tag-teal">Open</span></td>
+          </tr>
+
+          <!-- CORPORATE -->
+          <tr data-field="Finance &amp; Accounting" data-funder="Corporate" data-status="Open" data-value="Full tuition">
+            <td><div class="bname">Nedbank Bursary Programme</div><div class="bsub">Nedbank Group</div></td>
+            <td>Finance &amp; Accounting</td>
+            <td><span class="value-badge">Full tuition</span></td>
+            <td>Corporate</td>
+            <td class="date-cell">1 Feb 2026<small>Applications open</small></td>
+            <td class="date-cell">31 May 2026<small>Deadline</small></td>
+            <td><span class="tag tag-teal">Open</span></td>
+          </tr>
+
+          <tr data-field="Engineering" data-funder="Corporate" data-status="Closing soon" data-value="Full (tuition + living)">
+            <td><div class="bname">Eskom Engineering Bursary</div><div class="bsub">Eskom Holdings SOC Ltd</div></td>
+            <td>Engineering</td>
+            <td><span class="value-badge">Full + stipend</span></td>
+            <td>Corporate</td>
+            <td class="date-cell">1 Jan 2026<small>Applications open</small></td>
+            <td class="date-cell">30 Apr 2026<small>Closing soon!</small></td>
+            <td><span class="tag tag-red">Closing soon</span></td>
+          </tr>
+
+          <tr data-field="Engineering" data-funder="Corporate" data-status="Open" data-value="Full tuition">
+            <td><div class="bname">Sasol Bursary</div><div class="bsub">Sasol Limited — engineering &amp; sciences</div></td>
+            <td>Engineering / Natural Sciences</td>
+            <td><span class="value-badge">Full tuition</span></td>
+            <td>Corporate</td>
+            <td class="date-cell">1 Mar 2026<small>Applications open</small></td>
+            <td class="date-cell">30 Jun 2026<small>Deadline</small></td>
+            <td><span class="tag tag-teal">Open</span></td>
+          </tr>
+
+          <tr data-field="Finance &amp; Accounting" data-funder="Corporate" data-status="Open" data-value="Full tuition">
+            <td><div class="bname">Old Mutual Bursary</div><div class="bsub">Old Mutual Group</div></td>
+            <td>Finance / Actuarial Science</td>
+            <td><span class="value-badge">Full tuition</span></td>
+            <td>Corporate</td>
+            <td class="date-cell">1 Feb 2026<small>Applications open</small></td>
+            <td class="date-cell">31 May 2026<small>Deadline</small></td>
+            <td><span class="tag tag-teal">Open</span></td>
+          </tr>
+
+          <tr data-field="Engineering" data-funder="Corporate" data-status="Open" data-value="Full tuition">
+            <td><div class="bname">Anglo American Bursary</div><div class="bsub">Anglo American Platinum</div></td>
+            <td>Engineering / Mining</td>
+            <td><span class="value-badge">Full tuition</span></td>
+            <td>Corporate</td>
+            <td class="date-cell">1 Mar 2026<small>Applications open</small></td>
+            <td class="date-cell">30 Jun 2026<small>Deadline</small></td>
+            <td><span class="tag tag-teal">Open</span></td>
+          </tr>
+
+          <tr data-field="IT &amp; Computer Science" data-funder="Corporate" data-status="Open" data-value="Full tuition">
+            <td><div class="bname">Standard Bank Bursary</div><div class="bsub">Standard Bank Group — IT, Finance, Engineering</div></td>
+            <td>IT &amp; Computer Science / Finance</td>
+            <td><span class="value-badge">Full tuition</span></td>
+            <td>Corporate</td>
+            <td class="date-cell">1 Mar 2026<small>Applications open</small></td>
+            <td class="date-cell">31 Jul 2026<small>Deadline</small></td>
+            <td><span class="tag tag-teal">Open</span></td>
+          </tr>
+
+          <tr data-field="IT &amp; Computer Science" data-funder="Corporate" data-status="Open" data-value="Full tuition">
+            <td><div class="bname">FNB Bursary</div><div class="bsub">First National Bank — IT &amp; Finance focus</div></td>
+            <td>IT &amp; Computer Science / Finance</td>
+            <td><span class="value-badge">Full tuition</span></td>
+            <td>Corporate</td>
+            <td class="date-cell">1 Apr 2026<small>Applications open</small></td>
+            <td class="date-cell">30 Jul 2026<small>Deadline</small></td>
+            <td><span class="tag tag-teal">Open</span></td>
+          </tr>
+
+          <tr data-field="Engineering" data-funder="Corporate" data-status="Closing soon" data-value="Full (tuition + living)">
+            <td><div class="bname">Transnet Engineering Bursary</div><div class="bsub">Transnet SOC Ltd</div></td>
+            <td>Engineering</td>
+            <td><span class="value-badge">Full + stipend</span></td>
+            <td>Corporate</td>
+            <td class="date-cell">1 Feb 2026<small>Applications open</small></td>
+            <td class="date-cell">30 Apr 2026<small>Closing soon!</small></td>
+            <td><span class="tag tag-red">Closing soon</span></td>
+          </tr>
+
+          <tr data-field="Engineering" data-funder="Corporate" data-status="Open" data-value="Full tuition">
+            <td><div class="bname">Siemens Bursary</div><div class="bsub">Siemens South Africa — Engineering</div></td>
+            <td>Engineering / IT</td>
+            <td><span class="value-badge">Full tuition</span></td>
+            <td>Corporate</td>
+            <td class="date-cell">1 Apr 2026<small>Applications open</small></td>
+            <td class="date-cell">31 Jul 2026<small>Deadline</small></td>
+            <td><span class="tag tag-teal">Open</span></td>
+          </tr>
+
+          <tr data-field="Finance &amp; Accounting" data-funder="Corporate" data-status="Open" data-value="Full tuition">
+            <td><div class="bname">ABSA Bursary</div><div class="bsub">Absa Group — Finance, IT, Engineering</div></td>
+            <td>Finance / IT / Engineering</td>
+            <td><span class="value-badge">Full tuition</span></td>
+            <td>Corporate</td>
+            <td class="date-cell">1 Mar 2026<small>Applications open</small></td>
+            <td class="date-cell">30 Jun 2026<small>Deadline</small></td>
+            <td><span class="tag tag-teal">Open</span></td>
+          </tr>
+
+          <tr data-field="Medicine &amp; Health" data-funder="Corporate" data-status="Open" data-value="Full tuition">
+            <td><div class="bname">Discovery Foundation Bursary</div><div class="bsub">Discovery Health — medical specialists</div></td>
+            <td>Medicine &amp; Health</td>
+            <td><span class="value-badge">Full tuition</span></td>
+            <td>Corporate</td>
+            <td class="date-cell">1 Mar 2026<small>Applications open</small></td>
+            <td class="date-cell">31 Jul 2026<small>Deadline</small></td>
+            <td><span class="tag tag-teal">Open</span></td>
+          </tr>
+
+          <tr data-field="Natural Sciences" data-funder="Corporate" data-status="Open" data-value="Full tuition">
+            <td><div class="bname">Sappi Bursary</div><div class="bsub">Sappi Limited — Forestry, Engineering, Science</div></td>
+            <td>Natural Sciences / Engineering</td>
+            <td><span class="value-badge">Full tuition</span></td>
+            <td>Corporate</td>
+            <td class="date-cell">1 Apr 2026<small>Applications open</small></td>
+            <td class="date-cell">31 Aug 2026<small>Deadline</small></td>
+            <td><span class="tag tag-teal">Open</span></td>
+          </tr>
+
+          <tr data-field="Built Environment" data-funder="Corporate" data-status="Open" data-value="Full tuition">
+            <td><div class="bname">Murray &amp; Roberts Bursary</div><div class="bsub">Murray &amp; Roberts — Built environment</div></td>
+            <td>Built Environment / Engineering</td>
+            <td><span class="value-badge">Full tuition</span></td>
+            <td>Corporate</td>
+            <td class="date-cell">1 May 2026<small>Applications open</small></td>
+            <td class="date-cell">31 Aug 2026<small>Deadline</small></td>
+            <td><span class="tag tag-teal">Open</span></td>
+          </tr>
+
+          <tr data-field="Mining" data-funder="Corporate" data-status="Opening soon" data-value="Full (tuition + living)">
+            <td><div class="bname">Implats Bursary</div><div class="bsub">Impala Platinum — Mining Engineering</div></td>
+            <td>Mining / Engineering</td>
+            <td><span class="value-badge">Full + stipend</span></td>
+            <td>Corporate</td>
+            <td class="date-cell">1 Jun 2026<small>Opens soon</small></td>
+            <td class="date-cell">31 Oct 2026<small>Deadline</small></td>
+            <td><span class="tag tag-gold">Opening soon</span></td>
+          </tr>
+
+          <tr data-field="IT &amp; Computer Science" data-funder="Corporate" data-status="Open" data-value="Full tuition">
+            <td><div class="bname">Vodacom Bursary</div><div class="bsub">Vodacom Group — IT &amp; Engineering</div></td>
+            <td>IT &amp; Computer Science</td>
+            <td><span class="value-badge">Full tuition</span></td>
+            <td>Corporate</td>
+            <td class="date-cell">1 Apr 2026<small>Applications open</small></td>
+            <td class="date-cell">31 Jul 2026<small>Deadline</small></td>
+            <td><span class="tag tag-teal">Open</span></td>
+          </tr>
+
+          <tr data-field="Law" data-funder="Corporate" data-status="Open" data-value="Full tuition">
+            <td><div class="bname">Bowmans Law Bursary</div><div class="bsub">Bowmans Attorneys — LLB students</div></td>
+            <td>Law</td>
+            <td><span class="value-badge">Full tuition</span></td>
+            <td>Corporate</td>
+            <td class="date-cell">1 Mar 2026<small>Applications open</small></td>
+            <td class="date-cell">30 Jun 2026<small>Deadline</small></td>
+            <td><span class="tag tag-teal">Open</span></td>
+          </tr>
+
+          <!-- NGO / FOUNDATION -->
+          <tr data-field="All fields" data-funder="NGO / Foundation" data-status="Open" data-value="Partial">
+            <td><div class="bname">Ikusasa Student Financial Aid Programme</div><div class="bsub">ISFAP — missing middle students</div></td>
+            <td>All fields</td>
+            <td><span class="value-badge">Partial</span></td>
+            <td>NGO / Foundation</td>
+            <td class="date-cell">1 Feb 2026<small>Applications open</small></td>
+            <td class="date-cell">30 Jun 2026<small>Deadline</small></td>
+            <td><span class="tag tag-teal">Open</span></td>
+          </tr>
+
+          <tr data-field="All fields" data-funder="NGO / Foundation" data-status="Open" data-value="Full (tuition + living)">
+            <td><div class="bname">Allan Gray Orbis Foundation</div><div class="bsub">Fellowship programme for entrepreneurial students</div></td>
+            <td>All fields</td>
+            <td><span class="value-badge">Full (tuition + living)</span></td>
+            <td>NGO / Foundation</td>
+            <td class="date-cell">1 Mar 2026<small>Applications open</small></td>
+            <td class="date-cell">31 Jul 2026<small>Deadline</small></td>
+            <td><span class="tag tag-teal">Open</span></td>
+          </tr>
+
+          <tr data-field="Natural Sciences" data-funder="NGO / Foundation" data-status="Open" data-value="Full tuition">
+            <td><div class="bname">Claude Leon Foundation</div><div class="bsub">Postdoctoral research fellowships — sciences</div></td>
+            <td>Natural Sciences / Research</td>
+            <td><span class="value-badge">Full tuition</span></td>
+            <td>NGO / Foundation</td>
+            <td class="date-cell">1 Mar 2026<small>Applications open</small></td>
+            <td class="date-cell">30 Sep 2026<small>Deadline</small></td>
+            <td><span class="tag tag-teal">Open</span></td>
+          </tr>
+
+          <tr data-field="All fields" data-funder="NGO / Foundation" data-status="Open" data-value="Partial">
+            <td><div class="bname">Nelson Mandela Foundation Bursary</div><div class="bsub">For high-achieving students from disadvantaged backgrounds</div></td>
+            <td>All fields</td>
+            <td><span class="value-badge">Partial</span></td>
+            <td>NGO / Foundation</td>
+            <td class="date-cell">1 Apr 2026<small>Applications open</small></td>
+            <td class="date-cell">31 Aug 2026<small>Deadline</small></td>
+            <td><span class="tag tag-teal">Open</span></td>
+          </tr>
+
+          <tr data-field="Education" data-funder="NGO / Foundation" data-status="Open" data-value="Full (tuition + living)">
+            <td><div class="bname">Oppenheimer Memorial Trust</div><div class="bsub">Postgrad bursaries in education &amp; sciences</div></td>
+            <td>Education / Natural Sciences</td>
+            <td><span class="value-badge">Full (tuition + living)</span></td>
+            <td>NGO / Foundation</td>
+            <td class="date-cell">1 May 2026<small>Applications open</small></td>
+            <td class="date-cell">31 Aug 2026<small>Deadline</small></td>
+            <td><span class="tag tag-teal">Open</span></td>
+          </tr>
+
+          <tr data-field="All fields" data-funder="NGO / Foundation" data-status="Closed" data-value="Full (tuition + living)">
+            <td><div class="bname">Mastercard Foundation Scholars</div><div class="bsub">African students at select SA universities</div></td>
+            <td>All fields</td>
+            <td><span class="value-badge">Full (tuition + living)</span></td>
+            <td>NGO / Foundation</td>
+            <td class="date-cell">1 Nov 2025<small>Was open</small></td>
+            <td class="date-cell">28 Feb 2026<small>Now closed</small></td>
+            <td><span class="tag tag-gray">Closed</span></td>
+          </tr>
+
+          <tr data-field="Actuarial Science" data-funder="NGO / Foundation" data-status="Opening soon" data-value="Full tuition">
+            <td><div class="bname">Actuarial Society SA Bursary</div><div class="bsub">ASSA — actuarial science students</div></td>
+            <td>Actuarial Science</td>
+            <td><span class="value-badge">Full tuition</span></td>
+            <td>NGO / Foundation</td>
+            <td class="date-cell">1 Jun 2026<small>Opens soon</small></td>
+            <td class="date-cell">31 Oct 2026<small>Deadline</small></td>
+            <td><span class="tag tag-gold">Opening soon</span></td>
+          </tr>
+
+        </tbody>
+      </table>
+    </div>
+    <div class="no-results" id="noResults">No bursaries match your filters. Try adjusting your search.</div>
+  </div>
+</div>
+
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="logo" href="index.html">Study<span style="color:var(--gold)">Path</span></a>
+        <p>Making funding accessible to every South African student.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Universities</h4>
+        <a href="universities.html">All universities</a>
+        <a href="universities.html">Application dates</a>
+      </div>
+      <div class="footer-col">
+        <h4>Bursaries</h4>
+        <a href="bursaries.html">All bursaries</a>
+        <a href="bursaries.html">Government</a>
+        <a href="bursaries.html">Corporate</a>
+      </div>
+      <div class="footer-col">
+        <h4>About</h4>
+        <a href="index.html#how">How to apply</a>
+        <a href="#">Contact</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2026 StudyPath. All rights reserved.</p>
+      <div class="social-links"><a href="https://www.facebook.com/profile.php?id=61588972294581">Facebook</a><a href="https://x.com/SPath93455">Twitter / X</a><a href="https://www.instagram.com/stud.ypath?igsh=MThpc3R5ZGo2eWRkNw==">Instagram</a></div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // ── AUTO-STATUS ENGINE ──────────────────────────────────────────────────────
+  const MONTHS = {
+    january:1,february:2,march:3,april:4,may:5,june:6,
+    july:7,august:8,september:9,october:10,november:11,december:12
+  };
+
+  function parseDate(str) {
+    str = (str || '').trim().toLowerCase();
+    const parts = str.split(/\s+/);
+    if (parts.length < 3) return null;
+    const day = parseInt(parts[0], 10);
+    const month = MONTHS[parts[1]];
+    const year = parseInt(parts[2], 10);
+    if (!day || !month || !year) return null;
+    return new Date(year, month - 1, day);
+  }
+
+  function computeStatus(openDate, closeDate) {
+    const today = new Date(); today.setHours(0,0,0,0);
+    if (!openDate || !closeDate) return null;
+    if (today < openDate) return 'Opening soon';
+    if (today > closeDate) return 'Closed';
+    const daysLeft = (closeDate - today) / (1000*60*60*24);
+    return daysLeft <= 30 ? 'Closing soon' : 'Open';
+  }
+
+  function tagClass(status) {
+    return {'Open':'tag-teal','Opening soon':'tag-gold','Closing soon':'tag-red','Closed':'tag-gray'}[status] || 'tag-gray';
+  }
+
+  function updateStatuses() {
+    document.querySelectorAll('#bursaryBody tr').forEach(row => {
+      // Read open/close dates from the date-cell columns (5th and 6th td)
+      const tds = row.querySelectorAll('td');
+      if (tds.length < 6) return;
+      const openStr = tds[4].childNodes[0]?.textContent?.trim() || '';
+      const closeStr = tds[5].childNodes[0]?.textContent?.trim() || '';
+      const openDate = parseDate(openStr);
+      const closeDate = parseDate(closeStr);
+      const status = computeStatus(openDate, closeDate);
+      if (!status) return;
+      // Update badge
+      const tagEl = row.querySelector('.tag');
+      if (tagEl) { tagEl.className = 'tag ' + tagClass(status); tagEl.textContent = status; }
+      // Update data-status so filter works
+      row.dataset.status = status;
+    });
+  }
+
+  // ── FILTER ──────────────────────────────────────────────────────────────────
+  function filterRows() {
+    const search = document.getElementById('searchInput').value.toLowerCase();
+    const field = document.getElementById('fieldFilter').value;
+    const funder = document.getElementById('funderFilter').value;
+    const status = document.getElementById('statusFilter').value;
+    const value = document.getElementById('valueFilter').value;
+    const rows = document.querySelectorAll('#bursaryBody tr');
+    let visible = 0;
+    rows.forEach(row => {
+      const name = row.querySelector('.bname')?.textContent.toLowerCase() || '';
+      const sub = row.querySelector('.bsub')?.textContent.toLowerCase() || '';
+      const rField = row.dataset.field || '';
+      const rFunder = row.dataset.funder || '';
+      const rStatus = row.dataset.status || '';
+      const rValue = row.dataset.value || '';
+      const mSearch = !search || name.includes(search) || sub.includes(search);
+      const mField = !field || rField.includes(field);
+      const mFunder = !funder || rFunder === funder;
+      const mStatus = !status || rStatus === status;
+      const mValue = !value || rValue === value;
+      if (mSearch && mField && mFunder && mStatus && mValue) {
+        row.classList.remove('hidden'); visible++;
+      } else {
+        row.classList.add('hidden');
+      }
+    });
+    document.getElementById('resultsCount').textContent = `Showing ${visible} bursar${visible === 1 ? 'y' : 'ies'}`;
+    document.getElementById('noResults').style.display = visible === 0 ? 'block' : 'none';
+  }
+</script>
+</body>
+</html>
